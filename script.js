@@ -6,8 +6,8 @@
  * To add more photos, copy one line, change the file name, title and category.
  */
 const PHOTOS = [
-  { src: "images/photo1.jpg", full: "images/photo1.jpg", w: 600, h: 400, title: "Computer Science student", category: "CS Student" },
-  { src: "images/photo2.jpg", full: "images/photo2.jpg", w: 600, h: 400, title: "My project",                category: "Projects" },
+  { src: "images/photo1.png", full: "images/photo1.png", w: 600, h: 400, title: "Computer Science student", category: "CS Student" },
+  { src: "images/photo2.png", full: "images/photo2.png", w: 600, h: 400, title: "My project",                category: "Projects" },
 ];
 
 const gallery = document.getElementById("gallery");

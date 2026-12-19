@@ -89,9 +89,9 @@ kbd { padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px; backg
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* Lightbox */
-.lightbox { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: 70px 1fr 70px; grid-template-rows: auto 1fr auto; align-items: center; background: rgba(9, 14, 19, .95); opacity: 0; transition: opacity .25s; color: #fff; }
+.lightbox { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: 70px 1fr 70px; grid-template-rows: auto 1fr auto; align-items: center; background: rgba(9, 14, 19, .97); opacity: 0; transition: opacity .25s; color: #fff; }
 .lightbox[hidden] { display: none; }
-.lightbox.open { opacity: 1; }
+.lightbox.is-open { opacity: 1; }
 .lb-bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; }
 .lb-count { color: #aeb9c4; font-size: .92rem; }
 .lb-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }

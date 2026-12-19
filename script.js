@@ -4,6 +4,7 @@
  * 2. Write the file name in an album below. "images/photo3.jpeg" alone is enough.
  *    For a title, note and project link use:
  *    { file: "images/photo12.jpeg", title: "Weather App", desc: "HTML, CSS, JS", link: "https://github.com/..." }
+ *    Short way:  ["images/photo5.jpeg", "Title", "Your own description", "https://project-link (optional)"],
  * 3. Names listed here but not uploaded yet are simply skipped, nothing breaks.
  * All photos are shown at the same size automatically.
  */
@@ -43,7 +44,8 @@ const ALBUMS = [
     intro: "Things I have built. Open a photo and use the button to visit the project.",
     photos: [
       "images/photo11.jpeg",
-      "images/photo12.jpeg", "images/photo13.jpeg", "images/photo14.jpeg", "images/photo15.jpeg",
+      ["images/photo12.jpeg", "Project", "Obstacle detection device for visually impaired people, with circuit connections."],
+      "images/photo13.jpeg", "images/photo14.jpeg", "images/photo15.jpeg",
       "images/photo16.jpeg", "images/photo17.jpeg", "images/photo18.jpeg", "images/photo19.jpeg", "images/photo20.jpeg",
     ],
   },
@@ -67,7 +69,8 @@ const store = {
 const ALL = [];
 let PHOTOS = [];
 ALBUMS.forEach((a) => a.photos.forEach((p) => {
-  const o = typeof p === "string" ? { file: p } : p;
+  const o = typeof p === "string" ? { file: p }
+    : Array.isArray(p) ? { file: p[0], ...(p[1] && { title: p[1] }), desc: p[2] || "", link: p[3] || "" } : p;
   ALL.push({ title: a.label || a.name, desc: "", link: "", ...o, album: a.name, id: ALL.length });
 }));
 

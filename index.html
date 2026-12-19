@@ -3,44 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ammara's Gallery | CodeAlpha Task 1</title>
-  <meta name="description" content="Gallery of Ammara, a Computer Science student, and her projects." />
+  <title>Ammara's Uni Life | Photo Gallery</title>
+  <meta name="description" content="Ammara's university life gallery: albums, search, favorites, slideshow and lightbox." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <h1>Ammara's Gallery</h1>
-    <p class="intro">I am Ammara, a Computer Science student. This gallery shows who I am and the projects I have built. Click any photo to view it full size.</p>
-    <nav class="filters" aria-label="Filter photos by category" id="filters"></nav>
-    <p class="count" id="count" aria-live="polite"></p>
+  <div class="progress" id="progress"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top"><span class="dot"></span>Ammara</a>
+    <nav>
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">&#9680;</button>
+    </nav>
   </header>
 
-  <main>
-    <section class="gallery" id="gallery" aria-label="Photo gallery"></section>
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Computer Science &middot; University Life</p>
+      <h1>Ammara's<br />Uni Life Gallery</h1>
+      <p class="lead">Classes, friends, projects and memories from my university days, arranged in albums. Pick an album, then open any photo to explore it in full view.</p>
+      <div class="stats">
+        <div><strong id="statPhotos">0</strong><span>Photos</span></div>
+        <div><strong id="statCats">0</strong><span>Albums</span></div>
+        <div><strong id="statFavs">0</strong><span>Favorites</span></div>
+      </div>
+    </section>
+
+    <section class="gallery-wrap" id="gallery">
+      <div class="toolbar">
+        <div class="search">
+          <input type="search" id="search" placeholder="Search photos..." aria-label="Search photos" />
+        </div>
+        <select id="sort" aria-label="Sort photos">
+          <option value="default">Default order</option>
+          <option value="az">Title A to Z</option>
+          <option value="za">Title Z to A</option>
+        </select>
+        <button class="chip toggle" id="favOnly" aria-pressed="false">&#9825; Favorites</button>
+        <button class="chip" id="slideAll">&#9654; Slideshow</button>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Albums"></nav>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div id="albums"></div>
+      <p class="empty" id="empty" hidden>No photos match your search. Try another word or category.</p>
+    </section>
+
+    <section class="about" id="about">
+      <h2>About me</h2>
+      <p>I am Ammara, a Computer Science student building my skills in frontend development. This university life gallery was made for the CodeAlpha Frontend Development Internship (Task 1).</p>
+      <ul class="skills"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Responsive design</li><li>GitHub</li></ul>
+    </section>
   </main>
 
   <footer class="foot">
-    <p>Built with HTML, CSS and JavaScript for CodeAlpha Internship, Task 1.</p>
+    <p>&copy; <span id="year"></span> Ammara &middot; CodeAlpha Internship &middot; <a href="https://github.com/mk1830516-hub" target="_blank" rel="noopener">GitHub</a></p>
+    <p class="keys">Shortcuts in viewer: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> navigate &middot; <kbd>Space</kbd> slideshow &middot; <kbd>F</kbd> favorite &middot; <kbd>Esc</kbd> close</p>
   </footer>
 
+  <button class="to-top" id="toTop" aria-label="Back to top" hidden>&uarr;</button>
+  <div class="toast" id="toast" role="status"></div>
+
   <!-- Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
-    <button class="lb-btn lb-close" id="lbClose" aria-label="Close viewer">&times;</button>
-    <button class="lb-btn lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
-    <figure class="lb-figure">
-      <div class="lb-stage">
-        <div class="spinner" id="lbSpinner" aria-hidden="true"></div>
-        <img id="lbImg" alt="" />
+  <div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <div class="lb-bar">
+      <span class="lb-count" id="lbCount"></span>
+      <div class="lb-actions">
+        <button class="lb-btn" id="lbFav" aria-label="Favorite" title="Favorite (F)">&#9825;</button>
+        <button class="lb-btn" id="lbZoom" aria-label="Zoom" title="Zoom">&#43;</button>
+        <button class="lb-btn" id="lbPlay" aria-label="Slideshow" title="Slideshow (Space)">&#9654;</button>
+        <button class="lb-btn" id="lbShare" aria-label="Copy link" title="Copy link">&#128279;</button>
+        <a class="lb-btn" id="lbDl" download aria-label="Download" title="Download">&#8681;</a>
+        <button class="lb-btn" id="lbFs" aria-label="Fullscreen" title="Fullscreen">&#9974;</button>
+        <button class="lb-btn" id="lbClose" aria-label="Close" title="Close (Esc)">&times;</button>
       </div>
-      <figcaption>
-        <span id="lbTitle"></span>
-        <span class="lb-meta" id="lbMeta"></span>
-      </figcaption>
+    </div>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
+    <figure class="lb-fig">
+      <div class="lb-stage" id="stage"><div class="spinner" id="spin"></div><img id="lbImg" alt="" /></div>
+      <figcaption><strong id="lbTitle"></strong><span id="lbDesc"></span></figcaption>
     </figure>
-    <button class="lb-btn lb-nav lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next">&#8250;</button>
+    <div class="thumbs" id="thumbs"></div>
   </div>
 
   <script src="script.js"></script>

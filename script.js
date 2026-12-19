@@ -29,24 +29,27 @@ const PROFILE = {
 const ALBUMS = [
   {
     name: "Uni Life",
+    label: "Uni Life",   // text shown on each photo
     intro: "Classes, friends and memories from my university days.",
     photos: [
-      { file: "images/photo1.jpeg", title: "Computer Science student", desc: "Learning, building and growing every day." },
+      "images/photo1.jpeg",
       "images/photo2.jpeg", "images/photo3.jpeg", "images/photo4.jpeg", "images/photo5.jpeg",
       "images/photo6.jpeg", "images/photo7.jpeg", "images/photo8.jpeg", "images/photo9.jpeg", "images/photo10.jpeg",
     ],
   },
   {
     name: "Projects",
+    label: "Project",    // text shown on each photo
     intro: "Things I have built. Open a photo and use the button to visit the project.",
     photos: [
-      { file: "images/photo11.jpeg", title: "My project", desc: "A project I built during my studies.", link: "" },
+      "images/photo11.jpeg",
       "images/photo12.jpeg", "images/photo13.jpeg", "images/photo14.jpeg", "images/photo15.jpeg",
       "images/photo16.jpeg", "images/photo17.jpeg", "images/photo18.jpeg", "images/photo19.jpeg", "images/photo20.jpeg",
     ],
   },
   {
     name: "LinkedIn",
+    label: "LinkedIn",
     intro: "Pictures from my LinkedIn posts, achievements and events.",
     photos: [
       "images/photo21.jpeg", "images/photo22.jpeg", "images/photo23.jpeg", "images/photo24.jpeg", "images/photo25.jpeg",
@@ -65,8 +68,7 @@ const ALL = [];
 let PHOTOS = [];
 ALBUMS.forEach((a) => a.photos.forEach((p) => {
   const o = typeof p === "string" ? { file: p } : p;
-  const nice = o.file.split("/").pop().replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-  ALL.push({ title: nice, desc: "", link: "", ...o, album: a.name, id: ALL.length });
+  ALL.push({ title: a.label || a.name, desc: "", link: "", ...o, album: a.name, id: ALL.length });
 }));
 
 let favs = new Set(store.get("ammara-favs", []));
@@ -139,7 +141,7 @@ function render() {
       loadImg(img, p.file, () => c.classList.add("missing"));
       const cap = document.createElement("div"); cap.className = "cap";
       cap.innerHTML = "<span class='tag'></span><strong></strong><small></small>";
-      cap.children[0].textContent = p.album; cap.children[1].textContent = p.title; cap.children[2].textContent = p.desc;
+      cap.children[0].textContent = p.album; if (p.title === p.album) cap.children[0].hidden = true; cap.children[1].textContent = p.title; cap.children[2].textContent = p.desc;
       if (p.link) { const l = document.createElement("span"); l.className = "linkdot"; l.textContent = "\u2197"; open.appendChild(l); }
       open.append(img, cap); open.onclick = () => openLb(idx);
       const heart = document.createElement("button");
@@ -196,13 +198,22 @@ $("slideAll").onclick = () => { if (!list.length) return; openLb(0); play(true);
 /* Lightbox */
 const lb = $("lb"), lbImg = $("lbImg");
 
+let showToken = 0, playing = false;
 function show(i) {
   cur = (i + list.length) % list.length;
   const p = list[cur];
   zoomed = false; lbImg.classList.remove("zoomed"); lbImg.style.transformOrigin = ""; $("lbZoom").innerHTML = "&#43;";
+  const token = ++showToken;
   lbImg.classList.add("swap"); $("spin").classList.add("on");
-  const done = () => { $("spin").classList.remove("on"); lbImg.classList.remove("swap"); };
-  lbImg.onload = done; loadImg(lbImg, p.file, done);
+  const ld = new Image();
+  const finish = (ok) => {
+    if (token !== showToken) return;
+    if (ok) lbImg.src = ld.src; else toast("This photo could not be loaded");
+    $("spin").classList.remove("on"); lbImg.classList.remove("swap");
+    schedule();
+  };
+  ld.onload = () => finish(true);
+  loadImg(ld, p.file, () => finish(false));
   lbImg.alt = p.title;
   $("lbTitle").textContent = p.title; $("lbDesc").textContent = p.desc;
   $("lbCount").textContent = `${cur + 1} / ${list.length} · ${p.album}`;
@@ -241,16 +252,22 @@ function closeLb() {
   setTimeout(() => { lb.hidden = true; }, 250); lastFocus && lastFocus.focus();
 }
 
+function schedule() {
+  clearTimeout(timer); timer = null;
+  if (playing) timer = setTimeout(() => show(cur + 1), 3000);
+}
 function play(on) {
-  clearInterval(timer); timer = null;
-  if (on) timer = setInterval(() => show(cur + 1), 3000);
+  if (on && list.length < 2) { toast("Add at least 2 photos for a slideshow"); on = false; }
+  playing = on; clearTimeout(timer); timer = null;
+  if (on && !$("spin").classList.contains("on")) schedule();
   $("lbPlay").innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
+  if (on) toast("Slideshow started");
 }
 
 $("lbNext").onclick = () => show(cur + 1);
 $("lbPrev").onclick = () => show(cur - 1);
 $("lbClose").onclick = closeLb;
-$("lbPlay").onclick = () => play(!timer);
+$("lbPlay").onclick = () => play(!playing);
 $("lbFav").onclick = () => toggleFav(list[cur].id);
 $("lbFs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : lb.requestFullscreen?.());
 $("lbShare").onclick = async () => {
@@ -270,7 +287,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "arrowright") show(cur + 1);
   else if (k === "arrowleft") show(cur - 1);
   else if (k === "escape") closeLb();
-  else if (k === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); play(!timer); }
+  else if (k === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); play(!playing); }
   else if (k === "f") toggleFav(list[cur].id);
 });
 

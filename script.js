@@ -244,13 +244,13 @@ function buildThumbs() {
 
 function openLb(i) {
   lastFocus = document.activeElement; lb.hidden = false;
-  requestAnimationFrame(() => lb.classList.add("open"));
+  requestAnimationFrame(() => lb.classList.add("is-open"));
   document.body.style.overflow = "hidden"; show(i); $("lbClose").focus();
 }
 
 function closeLb() {
   play(false); if (document.fullscreenElement) document.exitFullscreen();
-  lb.classList.remove("open"); document.body.style.overflow = "";
+  lb.classList.remove("is-open"); document.body.style.overflow = "";
   history.replaceState(null, "", location.pathname + location.search);
   setTimeout(() => { lb.hidden = true; }, 250); lastFocus && lastFocus.focus();
 }

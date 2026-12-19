@@ -145,3 +145,48 @@ html { scroll-padding-top: 130px; }
 .open { aspect-ratio: 4 / 3; }
 .open img { object-fit: cover; }
 @media (max-width: 640px) { .tabs { top: 59px; } .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; } .cap small { display: none; } }
+
+/* ===== Links and project buttons ===== */
+.hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; transition: transform .2s, background .2s; }
+.btn:hover { transform: translateY(-2px); background: var(--accent-2); }
+.lb-link[hidden] { display: none; }
+.lb-link { margin-top: 12px; color: #08201e; background: var(--accent-2); }
+.linkdot { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; z-index: 2; }
+
+/* ===== LinkedIn-style profile, About, Contact ===== */
+.nav nav a.on { color: var(--accent); }
+.profile { padding: 32px 0 20px; }
+.banner { height: 170px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #1f5f5b, #2f8f86 55%, #5fb8ae); }
+.profile-body { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; padding: 0 28px 24px; margin-top: -64px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 18px 18px; background: var(--surface); }
+.avatar { flex: 0 0 auto; width: 128px; height: 128px; border-radius: 50%; border: 5px solid var(--surface); overflow: hidden; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-family: "Young Serif", serif; font-size: 3.4rem; box-shadow: var(--shadow); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.who { flex: 1 1 280px; padding-top: 70px; }
+.profile h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 0 0 4px; }
+.headline { margin: 0; font-size: 1.08rem; font-weight: 500; }
+.meta { margin: 2px 0 0; color: var(--muted); }
+.meta:empty { display: none; }
+.profile .hero-links { margin-top: 16px; }
+.profile .lead { margin: 22px 0 18px; }
+.stat { font: inherit; text-align: left; cursor: pointer; min-width: 120px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: transform .2s, border-color .2s; }
+.stat:hover { transform: translateY(-3px); border-color: var(--accent); }
+.stat strong { display: block; font-size: 1.7rem; line-height: 1.1; color: var(--accent); }
+.stat span { font-size: .85rem; color: var(--muted); }
+.about { padding: 0; border: 0; background: transparent; margin: 70px 0 40px; }
+.about h2, .contact h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 2rem; margin: 0 0 18px; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.card-box { padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.card-box h3 { margin: 0 0 12px; font-size: 1.15rem; }
+.card-box h4 { margin: 18px 0 8px; font-size: 1rem; }
+.card-box p { color: var(--muted); max-width: none; }
+.tl { padding: 0 0 14px 16px; border-left: 3px solid var(--accent-2); margin-bottom: 4px; }
+.tl strong, .tl span, .tl em { display: block; }
+.tl span { color: var(--accent); font-weight: 500; }
+.tl em { color: var(--muted); font-size: .85rem; font-style: normal; }
+.tl em:empty, .tl p:empty { display: none; }
+.tl p { margin: 4px 0 0; font-size: .95rem; }
+.contact { margin: 0 0 60px; padding: 34px; border-radius: 18px; background: linear-gradient(120deg, #1f5f5b, #2f8f86); color: #fff; }
+.contact p { margin: 0 0 18px; opacity: .9; }
+.contact .btn { background: #fff; color: #17413e; }
+.contact .btn:hover { background: #e7f6f4; }
+@media (max-width: 640px) { .banner { height: 120px; } .profile-body { padding: 0 18px 20px; margin-top: -50px; } .avatar { width: 100px; height: 100px; font-size: 2.6rem; } .who { padding-top: 4px; } }

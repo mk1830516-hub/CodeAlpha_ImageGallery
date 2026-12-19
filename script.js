@@ -1,164 +1,262 @@
-/* ===== Image Gallery | CodeAlpha Task 1 =====
+/* ===== Ammara's Uni Life Gallery | CodeAlpha Task 1 =====
+ * HOW TO ADD MANY PHOTOS
+ * 1. Put your pictures in the "images" folder.
+ * 2. Add the file name to an album below. A plain "images/name.png" is enough;
+ *    for a custom title use { file: "images/name.png", title: "My title", desc: "Short note" }.
+ * 3. To make a new album, copy one { name, intro, photos } block.
+ * All photos are shown at the same size automatically.
  */
-
-/* Put your photos inside the "images" folder with these exact names.
- * w and h are the photo's approximate width and height (keeps the layout smooth).
- * To add more photos, copy one line, change the file name, title and category.
- */
-const PHOTOS = [
-  { src: "images/photo1.jpeg", full: "images/photo1.png", w: 600, h: 400, title: "Computer Science student", category: "CS Student" },
-  { src: "images/photo2.jpeg", full: "images/photo2.png", w: 600, h: 400, title: "My project",                category: "Projects" },
+const ALBUMS = [
+  {
+    name: "CS Student",
+    intro: "Me and my journey as a Computer Science student.",
+    photos: [
+      { file: "images/photo1.png", title: "Computer Science student", desc: "Learning, building and growing every day." },
+      // "images/photo3.png",
+    ],
+  },
+  {
+    name: "Projects",
+    intro: "Things I have built and worked on at university.",
+    photos: [
+      { file: "images/photo2.png", title: "My project", desc: "A project I built during my studies." },
+      // "images/photo4.png",
+    ],
+  },
+  // { name: "Friends", intro: "People who made uni special.", photos: ["images/friend1.png"] },
+  // { name: "Campus",  intro: "Around the university.",       photos: ["images/campus1.png"] },
 ];
 
-const gallery = document.getElementById("gallery");
-const filtersEl = document.getElementById("filters");
-const countEl = document.getElementById("count");
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
 
-const lightbox = document.getElementById("lightbox");
-const lbImg = document.getElementById("lbImg");
-const lbTitle = document.getElementById("lbTitle");
-const lbMeta = document.getElementById("lbMeta");
-const lbSpinner = document.getElementById("lbSpinner");
+/* Flatten albums into one list with ids */
+const PHOTOS = [];
+ALBUMS.forEach((a) => a.photos.forEach((p) => {
+  const o = typeof p === "string" ? { file: p } : p;
+  const nice = o.file.split("/").pop().replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  PHOTOS.push({ title: nice, desc: "", ...o, album: a.name, id: PHOTOS.length });
+}));
 
-let activeCategory = "All";
-let visible = [];      // photos currently shown (after filtering)
-let current = 0;       // index inside `visible`
-let lastFocused = null;
+let favs = new Set(store.get("ammara-favs", []));
+let state = { q: "", sort: "default", favOnly: false };
+let list = [], cur = 0, timer = null, zoomed = false, lastFocus = null;
+const slug = (s) => "album-" + s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-/* ---------- Filters ---------- */
-function buildFilters() {
-  const categories = ["All", ...new Set(PHOTOS.map((p) => p.category))];
-  categories.forEach((cat) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "filter-btn";
-    btn.textContent = cat;
-    btn.setAttribute("aria-pressed", cat === activeCategory);
-    btn.addEventListener("click", () => {
-      activeCategory = cat;
-      filtersEl.querySelectorAll(".filter-btn").forEach((b) =>
-        b.setAttribute("aria-pressed", b === btn)
-      );
-      renderGallery();
-    });
-    filtersEl.appendChild(btn);
-  });
-}
-
-/* ---------- Gallery ---------- */
-function renderGallery() {
-  visible = PHOTOS.filter((p) => activeCategory === "All" || p.category === activeCategory);
-  gallery.innerHTML = "";
-
-  visible.forEach((p, i) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "card";
-    card.style.animationDelay = `${Math.min(i * 40, 400)}ms`;
-    card.setAttribute("aria-label", `Open ${p.title}`);
-
-    const img = document.createElement("img");
-    img.src = p.src;
-    img.alt = p.title;
-    img.width = p.w;
-    img.height = p.h;
-    img.loading = "lazy";
-    img.addEventListener("load", () => img.classList.add("loaded"));
-    img.addEventListener("error", () => img.classList.add("loaded"));
-
-    const cap = document.createElement("div");
-    cap.className = "caption";
-    cap.innerHTML = `<strong></strong><span></span>`;
-    cap.querySelector("strong").textContent = p.title;
-    cap.querySelector("span").textContent = p.category;
-
-    card.append(img, cap);
-    card.addEventListener("click", () => openLightbox(i));
-    gallery.appendChild(card);
-  });
-
-  countEl.textContent = `Showing ${visible.length} of ${PHOTOS.length} photos`;
-}
-
-/* ---------- Lightbox ---------- */
-function showPhoto(index) {
-  current = (index + visible.length) % visible.length;
-  const p = visible[current];
-
-  lbImg.classList.add("swapping");
-  lbSpinner.classList.add("on");
-
-  const loader = new Image();
-  loader.onload = loader.onerror = () => {
-    lbImg.src = loader.src;
-    lbImg.alt = p.title;
-    lbTitle.textContent = p.title;
-    lbMeta.textContent = `${p.category} · ${current + 1} of ${visible.length}`;
-    lbSpinner.classList.remove("on");
-    lbImg.classList.remove("swapping");
+function loadImg(img, src, onFail) {
+  const ext = src.split(".").pop().toLowerCase(), base = src.replace(/\.[^.]+$/, "");
+  const queue = ["png", "jpg", "jpeg", "webp"].filter((e) => e !== ext);
+  img.onerror = () => {
+    const n = queue.shift();
+    if (n) img.src = `${base}.${n}`;
+    else { img.onerror = null; onFail && onFail(); }
   };
-  loader.src = p.full;
+  img.src = src;
+}
 
-  // Warm the cache for the neighbours so next/prev feels instant
-  [current + 1, current - 1].forEach((n) => {
-    const nb = visible[(n + visible.length) % visible.length];
-    new Image().src = nb.full;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* Theme */
+const root = document.documentElement;
+root.dataset.theme = store.get("ammara-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("themeBtn").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  store.set("ammara-theme", root.dataset.theme);
+};
+
+/* Render: one section per album, all cards the same size */
+function visibleIn(album) {
+  const q = state.q.trim().toLowerCase();
+  const arr = PHOTOS.filter((p) => p.album === album.name &&
+    (!state.favOnly || favs.has(p.id)) &&
+    (!q || `${p.title} ${p.desc} ${p.album}`.toLowerCase().includes(q)));
+  if (state.sort === "az") arr.sort((a, b) => a.title.localeCompare(b.title));
+  if (state.sort === "za") arr.sort((a, b) => b.title.localeCompare(a.title));
+  return arr;
+}
+
+function render() {
+  const wrap = $("albums"), tabs = $("tabs");
+  wrap.innerHTML = ""; tabs.innerHTML = ""; list = [];
+  const all = document.createElement("button");
+  all.className = "tab"; all.textContent = "All"; all.dataset.target = "gallery";
+  all.onclick = () => $("gallery").scrollIntoView({ behavior: "smooth" });
+  tabs.appendChild(all);
+
+  ALBUMS.forEach((album) => {
+    const items = visibleIn(album);
+    if (!items.length) return;
+    const sec = document.createElement("section");
+    sec.className = "album"; sec.id = slug(album.name);
+    sec.innerHTML = "<header><div><h2></h2><p></p></div><span class='badge'></span></header><div class='gallery'></div>";
+    sec.querySelector("h2").textContent = album.name;
+    sec.querySelector("p").textContent = album.intro || "";
+    sec.querySelector(".badge").textContent = `${items.length} photo${items.length > 1 ? "s" : ""}`;
+    const grid = sec.querySelector(".gallery");
+
+    items.forEach((p, i) => {
+      const idx = list.length; list.push(p);
+      const c = document.createElement("article");
+      c.className = "card"; c.style.animationDelay = `${Math.min(i * 50, 400)}ms`;
+      const open = document.createElement("button");
+      open.className = "open"; open.setAttribute("aria-label", `Open ${p.title}`);
+      const img = document.createElement("img");
+      img.alt = p.title; img.loading = "lazy"; img.onload = () => img.classList.add("ok");
+      loadImg(img, p.file, () => c.classList.add("missing"));
+      const cap = document.createElement("div"); cap.className = "cap";
+      cap.innerHTML = "<span class='tag'></span><strong></strong><small></small>";
+      cap.children[0].textContent = p.album; cap.children[1].textContent = p.title; cap.children[2].textContent = p.desc;
+      open.append(img, cap); open.onclick = () => openLb(idx);
+      const heart = document.createElement("button");
+      heart.className = "heart"; heart.setAttribute("aria-label", "Favorite");
+      heart.setAttribute("aria-pressed", favs.has(p.id)); heart.textContent = favs.has(p.id) ? "\u2665" : "\u2661";
+      heart.onclick = () => toggleFav(p.id);
+      c.append(open, heart); grid.appendChild(c);
+    });
+    wrap.appendChild(sec);
+
+    const t = document.createElement("button");
+    t.className = "tab"; t.textContent = `${album.name} (${items.length})`; t.dataset.target = sec.id;
+    t.onclick = () => sec.scrollIntoView({ behavior: "smooth" });
+    tabs.appendChild(t);
   });
+
+  if (!list.length) wrap.innerHTML = "<p class='empty'>No photos match. Try another word, or turn off the Favorites filter.</p>";
+  $("count").textContent = `Showing ${list.length} of ${PHOTOS.length} photos`;
+  $("statPhotos").textContent = PHOTOS.length;
+  $("statCats").textContent = ALBUMS.filter((a) => a.photos.length).length;
+  $("statFavs").textContent = favs.size;
+  markActive();
 }
 
-function openLightbox(index) {
-  lastFocused = document.activeElement;
-  lightbox.hidden = false;
-  requestAnimationFrame(() => lightbox.classList.add("open"));
-  document.body.style.overflow = "hidden";
-  showPhoto(index);
-  document.getElementById("lbClose").focus();
+function markActive() {
+  const tabs = [...$("tabs").children]; if (!tabs.length) return;
+  let active = tabs[0];
+  tabs.slice(1).forEach((t) => {
+    const el = $(t.dataset.target);
+    if (el && el.getBoundingClientRect().top < innerHeight * 0.35) active = t;
+  });
+  tabs.forEach((t) => t.classList.toggle("on", t === active));
+  active.scrollIntoView({ inline: "nearest", block: "nearest" });
 }
 
-function closeLightbox() {
-  lightbox.classList.remove("open");
-  document.body.style.overflow = "";
-  setTimeout(() => { lightbox.hidden = true; }, 250);
-  if (lastFocused) lastFocused.focus();
+function toggleFav(id) {
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  store.set("ammara-favs", [...favs]);
+  toast(favs.has(id) ? "Added to favorites" : "Removed from favorites");
+  const open = !lb.hidden, keep = open ? list[cur].id : null;
+  render();
+  if (open) { const i = list.findIndex((p) => p.id === keep); i >= 0 ? (cur = i, syncLb()) : closeLb(); }
 }
 
-const next = () => showPhoto(current + 1);
-const prev = () => showPhoto(current - 1);
+$("search").oninput = (e) => { state.q = e.target.value; render(); };
+$("sort").onchange = (e) => { state.sort = e.target.value; render(); };
+$("favOnly").onclick = (e) => { state.favOnly = !state.favOnly; e.currentTarget.setAttribute("aria-pressed", state.favOnly); render(); };
+$("slideAll").onclick = () => { if (!list.length) return; openLb(0); play(true); };
 
-document.getElementById("lbNext").addEventListener("click", next);
-document.getElementById("lbPrev").addEventListener("click", prev);
-document.getElementById("lbClose").addEventListener("click", closeLightbox);
+/* Lightbox */
+const lb = $("lb"), lbImg = $("lbImg");
 
-// Click the dark backdrop to close
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox || e.target.classList.contains("lb-figure")) closeLightbox();
-});
+function show(i) {
+  cur = (i + list.length) % list.length;
+  const p = list[cur];
+  zoomed = false; lbImg.classList.remove("zoomed"); lbImg.style.transformOrigin = ""; $("lbZoom").innerHTML = "&#43;";
+  lbImg.classList.add("swap"); $("spin").classList.add("on");
+  const done = () => { $("spin").classList.remove("on"); lbImg.classList.remove("swap"); };
+  lbImg.onload = done; loadImg(lbImg, p.file, done);
+  lbImg.alt = p.title;
+  $("lbTitle").textContent = p.title; $("lbDesc").textContent = p.desc;
+  $("lbCount").textContent = `${cur + 1} / ${list.length} · ${p.album}`;
+  $("lbDl").href = p.file; $("lbDl").setAttribute("download", p.file.split("/").pop());
+  history.replaceState(null, "", `#photo-${p.id + 1}`);
+  syncLb(); buildThumbs();
+}
 
-// Keyboard: arrows to navigate, Esc to close
+function syncLb() {
+  const on = favs.has(list[cur].id);
+  $("lbFav").textContent = on ? "\u2665" : "\u2661"; $("lbFav").classList.toggle("on", on);
+}
+
+function buildThumbs() {
+  const t = $("thumbs"); t.innerHTML = "";
+  list.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.className = "thumb" + (i === cur ? " on" : ""); b.setAttribute("aria-label", p.title);
+    const im = document.createElement("img"); im.alt = ""; loadImg(im, p.file);
+    b.appendChild(im); b.onclick = () => show(i); t.appendChild(b);
+  });
+  t.children[cur]?.scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+function openLb(i) {
+  lastFocus = document.activeElement; lb.hidden = false;
+  requestAnimationFrame(() => lb.classList.add("open"));
+  document.body.style.overflow = "hidden"; show(i); $("lbClose").focus();
+}
+
+function closeLb() {
+  play(false); if (document.fullscreenElement) document.exitFullscreen();
+  lb.classList.remove("open"); document.body.style.overflow = "";
+  history.replaceState(null, "", location.pathname + location.search);
+  setTimeout(() => { lb.hidden = true; }, 250); lastFocus && lastFocus.focus();
+}
+
+function play(on) {
+  clearInterval(timer); timer = null;
+  if (on) timer = setInterval(() => show(cur + 1), 3000);
+  $("lbPlay").innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
+}
+
+$("lbNext").onclick = () => show(cur + 1);
+$("lbPrev").onclick = () => show(cur - 1);
+$("lbClose").onclick = closeLb;
+$("lbPlay").onclick = () => play(!timer);
+$("lbFav").onclick = () => toggleFav(list[cur].id);
+$("lbFs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : lb.requestFullscreen?.());
+$("lbShare").onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); toast("Link copied"); } catch { toast("Copy the link from the address bar"); }
+};
+$("lbZoom").onclick = () => { zoomed = !zoomed; lbImg.classList.toggle("zoomed", zoomed); $("lbZoom").innerHTML = zoomed ? "&minus;" : "&#43;"; };
+lbImg.onclick = (e) => {
+  const r = lbImg.getBoundingClientRect();
+  lbImg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+  $("lbZoom").click();
+};
+$("stage").onclick = (e) => { if (e.target === $("stage")) closeLb(); };
+
 document.addEventListener("keydown", (e) => {
-  if (lightbox.hidden) return;
-  if (e.key === "ArrowRight") next();
-  else if (e.key === "ArrowLeft") prev();
-  else if (e.key === "Escape") closeLightbox();
-  else if (e.key === "Tab") {
-    // keep focus inside the dialog
-    const f = [...lightbox.querySelectorAll("button")];
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
+  if (lb.hidden) return;
+  const k = e.key.toLowerCase();
+  if (k === "arrowright") show(cur + 1);
+  else if (k === "arrowleft") show(cur - 1);
+  else if (k === "escape") closeLb();
+  else if (k === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); play(!timer); }
+  else if (k === "f") toggleFav(list[cur].id);
 });
 
-// Touch: swipe left/right
-let touchX = null;
-lightbox.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
-lightbox.addEventListener("touchend", (e) => {
-  if (touchX === null) return;
-  const dx = e.changedTouches[0].clientX - touchX;
-  if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
-  touchX = null;
+let tx = null;
+lb.addEventListener("touchstart", (e) => { tx = e.changedTouches[0].clientX; }, { passive: true });
+lb.addEventListener("touchend", (e) => {
+  if (tx === null) return; const d = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1));
 });
 
-/* ---------- Init ---------- */
-buildFilters();
-renderGallery();
+/* Page extras */
+addEventListener("scroll", () => {
+  const h = document.documentElement, y = h.scrollTop, max = h.scrollHeight - h.clientHeight;
+  $("progress").style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+  $("toTop").hidden = y < 500; markActive();
+}, { passive: true });
+$("toTop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+$("year").textContent = new Date().getFullYear();
+
+/* Init */
+render();
+const m = location.hash.match(/^#photo-(\d+)$/);
+if (m) { const i = list.findIndex((p) => p.id === +m[1] - 1); if (i >= 0) openLb(i); }

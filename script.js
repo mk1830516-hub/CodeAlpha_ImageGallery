@@ -1,19 +1,19 @@
 /* ===== Ammara's Uni Life and Projects Gallery | CodeAlpha Task 1 =====
  * HOW TO ADD PHOTOS
- * 1. Put pictures in the "images" folder (LinkedIn pictures too).
- * 2. Write the file name in an album below. "images/uni3.png" alone is enough.
+ * 1. Put pictures in the "images" folder named photo1.jpeg, photo2.jpeg ...
+ * 2. Write the file name in an album below. "images/photo3.jpeg" alone is enough.
  *    For a title, note and project link use:
- *    { file: "images/project3.png", title: "Weather App", desc: "HTML, CSS, JS", link: "https://github.com/..." }
+ *    { file: "images/photo12.jpeg", title: "Weather App", desc: "HTML, CSS, JS", link: "https://github.com/..." }
  * 3. Names listed here but not uploaded yet are simply skipped, nothing breaks.
  * All photos are shown at the same size automatically.
  */
 const PROFILE = {
   name: "Ammara",
   headline: "Computer Science Student | Frontend Development Intern at CodeAlpha",
-  location: "karachi",      // e.g. "Karachi, Pakistan" (leave "" to hide)
-  university: "Jinnah University For Women",    // e.g. "Your University Name" (leave "" to hide)
+  location: "Karachi, Pakistan",      // e.g. "Karachi, Pakistan" (leave "" to hide)
+  university: "Jinnah University for Women",    // e.g. "Your University Name" (leave "" to hide)
   email: "mk1830516@gmail.com",         // e.g. "you@gmail.com" (leave "" to hide)
-  linkedin: "linkedin.com/in/ammara-m-nadeem-679668385",      // paste your LinkedIn profile link, e.g. "https://www.linkedin.com/in/your-name"
+  linkedin: "https://www.linkedin.com/in/ammara-m-nadeem-679668385",      // paste your LinkedIn profile link, e.g. "https://www.linkedin.com/in/your-name"
   github: "https://github.com/mk1830516-hub",
   about: "I am a Computer Science student who enjoys building clean, responsive websites. I am learning frontend development through hands-on projects, and this gallery shows my university life, my work and moments I share on LinkedIn.",
   skills: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "Git & GitHub"],
@@ -21,7 +21,7 @@ const PROFILE = {
     { role: "Frontend Development Intern", org: "CodeAlpha", period: "", text: "Building responsive web projects with HTML, CSS and JavaScript." },
   ],
   education: [
-    // { degree: "BS Computer Science", org: "Your University", period: "2023 - 2027" },
+    { degree: "Computer Science", org: "Jinnah University for Women", period: "" },
   ],
 };
 // Profile picture: put a photo named images/profile.png (optional)
@@ -31,26 +31,25 @@ const ALBUMS = [
     name: "Uni Life",
     intro: "Classes, friends and memories from my university days.",
     photos: [
-      { file: "images/photo1.png", title: "Computer Science student", desc: "Learning, building and growing every day." },
-      "images/uni2.png", "images/uni3.png", "images/uni4.png", "images/uni5.png",
-      "images/uni6.png", "images/uni7.png", "images/uni8.png", "images/uni9.png", "images/uni10.png",
+      { file: "images/photo1.jpeg", title: "Computer Science student", desc: "Learning, building and growing every day." },
+      "images/photo2.jpeg", "images/photo3.jpeg", "images/photo4.jpeg", "images/photo5.jpeg",
+      "images/photo6.jpeg", "images/photo7.jpeg", "images/photo8.jpeg", "images/photo9.jpeg", "images/photo10.jpeg",
     ],
   },
   {
     name: "Projects",
     intro: "Things I have built. Open a photo and use the button to visit the project.",
     photos: [
-      { file: "images/photo2.png", title: "My project", desc: "A project I built during my studies.", link: "" },
-      "images/project2.png", "images/project3.png", "images/project4.png", "images/project5.png",
-      "images/project6.png", "images/project7.png", "images/project8.png", "images/project9.png", "images/project10.png",
+      { file: "images/photo11.jpeg", title: "My project", desc: "A project I built during my studies.", link: "" },
+      "images/photo12.jpeg", "images/photo13.jpeg", "images/photo14.jpeg", "images/photo15.jpeg",
+      "images/photo16.jpeg", "images/photo17.jpeg", "images/photo18.jpeg", "images/photo19.jpeg", "images/photo20.jpeg",
     ],
   },
   {
     name: "LinkedIn",
     intro: "Pictures from my LinkedIn posts, achievements and events.",
     photos: [
-      "images/linkedin1.png", "images/linkedin2.png", "images/linkedin3.png",
-      "images/linkedin4.png", "images/linkedin5.png",
+      "images/photo21.jpeg", "images/photo22.jpeg", "images/photo23.jpeg", "images/photo24.jpeg", "images/photo25.jpeg",
     ],
   },
 ];
@@ -173,7 +172,11 @@ function markActive() {
     if (el && el.getBoundingClientRect().top < innerHeight * 0.35) active = t;
   });
   tabs.forEach((t) => t.classList.toggle("on", t === active));
-  active.scrollIntoView({ inline: "nearest", block: "nearest" });
+  if (markActive.last !== active.dataset.target) {
+    markActive.last = active.dataset.target;
+    const box = $("tabs");
+    box.scrollLeft = active.offsetLeft - box.clientWidth / 2 + active.offsetWidth / 2;
+  }
 }
 
 function toggleFav(id) {
@@ -222,7 +225,7 @@ function buildThumbs() {
     const im = document.createElement("img"); im.alt = ""; loadImg(im, p.file);
     b.appendChild(im); b.onclick = () => show(i); t.appendChild(b);
   });
-  t.children[cur]?.scrollIntoView({ inline: "center", block: "nearest" });
+  const c = t.children[cur]; if (c) t.scrollLeft = c.offsetLeft - t.clientWidth / 2 + c.offsetWidth / 2;
 }
 
 function openLb(i) {
@@ -294,7 +297,8 @@ const addLink = (box, label, href) => {
   if (!href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
   box.appendChild(a);
 };
-const linkSet = [["LinkedIn \u2197", PROFILE.linkedin], ["GitHub \u2197", PROFILE.github], ["Email", PROFILE.email && "mailto:" + PROFILE.email]].filter((l) => l[1]);
+const web = (u) => (u && !/^(https?:|mailto:)/.test(u) ? "https://" + u : u);
+const linkSet = [["LinkedIn \u2197", web(PROFILE.linkedin)], ["GitHub \u2197", web(PROFILE.github)], ["Email", PROFILE.email && "mailto:" + PROFILE.email]].filter((l) => l[1]);
 ["heroLinks", "contactLinks"].forEach((id) => linkSet.forEach(([l, h]) => addLink($(id), l, h)));
 $("pName").textContent = PROFILE.name; $("avatarLetter").textContent = PROFILE.name[0];
 $("pHeadline").textContent = PROFILE.headline;

@@ -1,30 +1,58 @@
-/* ===== Ammara's Uni Life Gallery | CodeAlpha Task 1 =====
- * HOW TO ADD MANY PHOTOS
- * 1. Put your pictures in the "images" folder.
- * 2. Add the file name to an album below. A plain "images/name.png" is enough;
- *    for a custom title use { file: "images/name.png", title: "My title", desc: "Short note" }.
- * 3. To make a new album, copy one { name, intro, photos } block.
+/* ===== Ammara's Uni Life and Projects Gallery | CodeAlpha Task 1 =====
+ * HOW TO ADD PHOTOS
+ * 1. Put pictures in the "images" folder (LinkedIn pictures too).
+ * 2. Write the file name in an album below. "images/uni3.png" alone is enough.
+ *    For a title, note and project link use:
+ *    { file: "images/project3.png", title: "Weather App", desc: "HTML, CSS, JS", link: "https://github.com/..." }
+ * 3. Names listed here but not uploaded yet are simply skipped, nothing breaks.
  * All photos are shown at the same size automatically.
  */
+const PROFILE = {
+  name: "Ammara",
+  headline: "Computer Science Student | Frontend Development Intern at CodeAlpha",
+  location: "",      // e.g. "Karachi, Pakistan" (leave "" to hide)
+  university: "",    // e.g. "Your University Name" (leave "" to hide)
+  email: "",         // e.g. "you@gmail.com" (leave "" to hide)
+  linkedin: "",      // paste your LinkedIn profile link, e.g. "https://www.linkedin.com/in/your-name"
+  github: "https://github.com/mk1830516-hub",
+  about: "I am a Computer Science student who enjoys building clean, responsive websites. I am learning frontend development through hands-on projects, and this gallery shows my university life, my work and moments I share on LinkedIn.",
+  skills: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "Git & GitHub"],
+  experience: [
+    { role: "Frontend Development Intern", org: "CodeAlpha", period: "", text: "Building responsive web projects with HTML, CSS and JavaScript." },
+  ],
+  education: [
+    // { degree: "BS Computer Science", org: "Your University", period: "2023 - 2027" },
+  ],
+};
+// Profile picture: put a photo named images/profile.png (optional)
+
 const ALBUMS = [
   {
-    name: "CS Student",
-    intro: "Me and my journey as a Computer Science student.",
+    name: "Uni Life",
+    intro: "Classes, friends and memories from my university days.",
     photos: [
       { file: "images/photo1.png", title: "Computer Science student", desc: "Learning, building and growing every day." },
-      // "images/photo3.png",
+      "images/uni2.png", "images/uni3.png", "images/uni4.png", "images/uni5.png",
+      "images/uni6.png", "images/uni7.png", "images/uni8.png", "images/uni9.png", "images/uni10.png",
     ],
   },
   {
     name: "Projects",
-    intro: "Things I have built and worked on at university.",
+    intro: "Things I have built. Open a photo and use the button to visit the project.",
     photos: [
-      { file: "images/photo2.png", title: "My project", desc: "A project I built during my studies." },
-      // "images/photo4.png",
+      { file: "images/photo2.png", title: "My project", desc: "A project I built during my studies.", link: "" },
+      "images/project2.png", "images/project3.png", "images/project4.png", "images/project5.png",
+      "images/project6.png", "images/project7.png", "images/project8.png", "images/project9.png", "images/project10.png",
     ],
   },
-  // { name: "Friends", intro: "People who made uni special.", photos: ["images/friend1.png"] },
-  // { name: "Campus",  intro: "Around the university.",       photos: ["images/campus1.png"] },
+  {
+    name: "LinkedIn",
+    intro: "Pictures from my LinkedIn posts, achievements and events.",
+    photos: [
+      "images/linkedin1.png", "images/linkedin2.png", "images/linkedin3.png",
+      "images/linkedin4.png", "images/linkedin5.png",
+    ],
+  },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -34,11 +62,12 @@ const store = {
 };
 
 /* Flatten albums into one list with ids */
-const PHOTOS = [];
+const ALL = [];
+let PHOTOS = [];
 ALBUMS.forEach((a) => a.photos.forEach((p) => {
   const o = typeof p === "string" ? { file: p } : p;
   const nice = o.file.split("/").pop().replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-  PHOTOS.push({ title: nice, desc: "", ...o, album: a.name, id: PHOTOS.length });
+  ALL.push({ title: nice, desc: "", link: "", ...o, album: a.name, id: ALL.length });
 }));
 
 let favs = new Set(store.get("ammara-favs", []));
@@ -112,6 +141,7 @@ function render() {
       const cap = document.createElement("div"); cap.className = "cap";
       cap.innerHTML = "<span class='tag'></span><strong></strong><small></small>";
       cap.children[0].textContent = p.album; cap.children[1].textContent = p.title; cap.children[2].textContent = p.desc;
+      if (p.link) { const l = document.createElement("span"); l.className = "linkdot"; l.textContent = "\u2197"; open.appendChild(l); }
       open.append(img, cap); open.onclick = () => openLb(idx);
       const heart = document.createElement("button");
       heart.className = "heart"; heart.setAttribute("aria-label", "Favorite");
@@ -130,7 +160,7 @@ function render() {
   if (!list.length) wrap.innerHTML = "<p class='empty'>No photos match. Try another word, or turn off the Favorites filter.</p>";
   $("count").textContent = `Showing ${list.length} of ${PHOTOS.length} photos`;
   $("statPhotos").textContent = PHOTOS.length;
-  $("statCats").textContent = ALBUMS.filter((a) => a.photos.length).length;
+  $("statCats").textContent = ALBUMS.filter((a) => PHOTOS.some((p) => p.album === a.name)).length;
   $("statFavs").textContent = favs.size;
   markActive();
 }
@@ -173,6 +203,7 @@ function show(i) {
   lbImg.alt = p.title;
   $("lbTitle").textContent = p.title; $("lbDesc").textContent = p.desc;
   $("lbCount").textContent = `${cur + 1} / ${list.length} · ${p.album}`;
+  const lk = $("lbLink"); lk.hidden = !p.link; if (p.link) lk.href = p.link;
   $("lbDl").href = p.file; $("lbDl").setAttribute("download", p.file.split("/").pop());
   history.replaceState(null, "", `#photo-${p.id + 1}`);
   syncLb(); buildThumbs();
@@ -256,7 +287,62 @@ addEventListener("scroll", () => {
 $("toTop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 $("year").textContent = new Date().getFullYear();
 
-/* Init */
-render();
-const m = location.hash.match(/^#photo-(\d+)$/);
-if (m) { const i = list.findIndex((p) => p.id === +m[1] - 1); if (i >= 0) openLb(i); }
+/* Profile (LinkedIn style header, About and Contact) */
+const addLink = (box, label, href) => {
+  const a = document.createElement("a");
+  a.className = "btn"; a.href = href; a.textContent = label;
+  if (!href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
+  box.appendChild(a);
+};
+const linkSet = [["LinkedIn \u2197", PROFILE.linkedin], ["GitHub \u2197", PROFILE.github], ["Email", PROFILE.email && "mailto:" + PROFILE.email]].filter((l) => l[1]);
+["heroLinks", "contactLinks"].forEach((id) => linkSet.forEach(([l, h]) => addLink($(id), l, h)));
+$("pName").textContent = PROFILE.name; $("avatarLetter").textContent = PROFILE.name[0];
+$("pHeadline").textContent = PROFILE.headline;
+$("pMeta").textContent = [PROFILE.university, PROFILE.location].filter(Boolean).join(" \u00b7 ");
+$("aboutBio").textContent = PROFILE.about;
+PROFILE.skills.forEach((k) => { const li = document.createElement("li"); li.textContent = k; $("skills").appendChild(li); });
+const timeline = (box, title, items, f) => {
+  if (!items.length) return;
+  const h = document.createElement("h4"); h.textContent = title; box.appendChild(h);
+  items.forEach((x) => {
+    const d = document.createElement("div"); d.className = "tl";
+    d.innerHTML = "<strong></strong><span></span><em></em><p></p>";
+    const [t, o, p, tx] = f(x); d.children[0].textContent = t; d.children[1].textContent = o;
+    d.children[2].textContent = p; d.children[3].textContent = tx; box.appendChild(d);
+  });
+};
+timeline($("exp"), "", PROFILE.experience, (x) => [x.role, x.org, x.period, x.text]);
+timeline($("edu"), "Education", PROFILE.education, (x) => [x.degree, x.org, x.period, ""]);
+const av = new Image(); av.alt = ""; av.onload = () => { $("avatar").innerHTML = ""; $("avatar").appendChild(av); };
+loadImg(av, "images/profile.png", () => {});
+
+/* Clickable stats and nav highlight */
+document.querySelectorAll(".stat").forEach((b) => b.onclick = () => {
+  if (b.dataset.go === "favs") { $("favOnly").click(); }
+  $("gallery").scrollIntoView({ behavior: "smooth" });
+});
+const navLinks = [...document.querySelectorAll("#mainNav a")];
+function markNav() {
+  let cur = navLinks[0];
+  navLinks.forEach((a) => { const el = document.querySelector(a.getAttribute("href")); if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = a; });
+  navLinks.forEach((a) => a.classList.toggle("on", a === cur));
+}
+addEventListener("scroll", markNav, { passive: true }); markNav();
+
+/* Init: keep only photos whose files really exist */
+function exists(p) {
+  return new Promise((res) => {
+    const im = new Image(); const t = setTimeout(() => res(false), 8000);
+    im.onload = () => { clearTimeout(t); res(true); };
+    loadImg(im, p.file, () => { clearTimeout(t); res(false); });
+  });
+}
+(async function init() {
+  const ok = await Promise.all(ALL.map(exists));
+  PHOTOS = ALL.filter((_, i) => ok[i]);
+  const missing = ALL.filter((_, i) => !ok[i]).map((p) => p.file);
+  if (missing.length) console.info("Not uploaded yet (skipped):", missing.join(", "));
+  render();
+  const m = location.hash.match(/^#photo-(\d+)$/);
+  if (m) { const i = list.findIndex((p) => p.id === +m[1] - 1); if (i >= 0) openLb(i); }
+})();

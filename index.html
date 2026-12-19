@@ -15,22 +15,32 @@
 
   <header class="nav">
     <a class="brand" href="#top"><span class="dot"></span>Ammara</a>
-    <nav>
+    <nav id="mainNav">
+      <a href="#top">Home</a>
       <a href="#gallery">Gallery</a>
       <a href="#about">About</a>
+      <a href="#contact">Contact</a>
       <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">&#9680;</button>
     </nav>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <p class="eyebrow">Computer Science &middot; University Life</p>
-      <h1>Ammara's<br />Uni Life Gallery</h1>
-      <p class="lead">Classes, friends, projects and memories from my university days, arranged in albums. Pick an album, then open any photo to explore it in full view.</p>
+    <section class="hero profile">
+      <div class="banner"></div>
+      <div class="profile-body">
+        <div class="avatar" id="avatar"><span id="avatarLetter">A</span></div>
+        <div class="who">
+          <h1 id="pName">Ammara</h1>
+          <p class="headline" id="pHeadline"></p>
+          <p class="meta" id="pMeta"></p>
+          <div class="hero-links" id="heroLinks"></div>
+        </div>
+      </div>
+      <p class="lead">My university life, my projects and moments from my LinkedIn, arranged in albums. Pick an album, then open any photo to explore it.</p>
       <div class="stats">
-        <div><strong id="statPhotos">0</strong><span>Photos</span></div>
-        <div><strong id="statCats">0</strong><span>Albums</span></div>
-        <div><strong id="statFavs">0</strong><span>Favorites</span></div>
+        <button class="stat" data-go="gallery"><strong id="statPhotos">0</strong><span>Photos</span></button>
+        <button class="stat" data-go="gallery"><strong id="statCats">0</strong><span>Albums</span></button>
+        <button class="stat" data-go="favs"><strong id="statFavs">0</strong><span>Favorites</span></button>
       </div>
     </section>
 
@@ -55,8 +65,16 @@
 
     <section class="about" id="about">
       <h2>About me</h2>
-      <p>I am Ammara, a Computer Science student building my skills in frontend development. This university life gallery was made for the CodeAlpha Frontend Development Internship (Task 1).</p>
-      <ul class="skills"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Responsive design</li><li>GitHub</li></ul>
+      <div class="about-grid">
+        <div class="card-box"><h3>Who I am</h3><p id="aboutBio"></p><ul class="skills" id="skills"></ul></div>
+        <div class="card-box"><h3>Experience</h3><div id="exp"></div><div id="edu"></div></div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Let's connect</h2>
+      <p>Find my work, projects and updates on these platforms.</p>
+      <div class="hero-links" id="contactLinks"></div>
     </section>
   </main>
 
@@ -85,7 +103,7 @@
     <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
     <figure class="lb-fig">
       <div class="lb-stage" id="stage"><div class="spinner" id="spin"></div><img id="lbImg" alt="" /></div>
-      <figcaption><strong id="lbTitle"></strong><span id="lbDesc"></span></figcaption>
+      <figcaption><strong id="lbTitle"></strong><span id="lbDesc"></span><a class="btn lb-link" id="lbLink" target="_blank" rel="noopener" hidden>View project &#8599;</a></figcaption>
     </figure>
     <button class="lb-nav lb-next" id="lbNext" aria-label="Next">&#8250;</button>
     <div class="thumbs" id="thumbs"></div>

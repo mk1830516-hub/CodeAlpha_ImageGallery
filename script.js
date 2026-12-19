@@ -10,10 +10,10 @@
 const PROFILE = {
   name: "Ammara",
   headline: "Computer Science Student | Frontend Development Intern at CodeAlpha",
-  location: "",      // e.g. "Karachi, Pakistan" (leave "" to hide)
-  university: "",    // e.g. "Your University Name" (leave "" to hide)
-  email: "",         // e.g. "you@gmail.com" (leave "" to hide)
-  linkedin: "",      // paste your LinkedIn profile link, e.g. "https://www.linkedin.com/in/your-name"
+  location: "karachi",      // e.g. "Karachi, Pakistan" (leave "" to hide)
+  university: "Jinnah University For Women",    // e.g. "Your University Name" (leave "" to hide)
+  email: "mk1830516@gmail.com",         // e.g. "you@gmail.com" (leave "" to hide)
+  linkedin: "linkedin.com/in/ammara-m-nadeem-679668385",      // paste your LinkedIn profile link, e.g. "https://www.linkedin.com/in/your-name"
   github: "https://github.com/mk1830516-hub",
   about: "I am a Computer Science student who enjoys building clean, responsive websites. I am learning frontend development through hands-on projects, and this gallery shows my university life, my work and moments I share on LinkedIn.",
   skills: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "Git & GitHub"],

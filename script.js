@@ -282,11 +282,19 @@ lb.addEventListener("touchend", (e) => {
 });
 
 /* Page extras */
-addEventListener("scroll", () => {
-  const h = document.documentElement, y = h.scrollTop, max = h.scrollHeight - h.clientHeight;
-  $("progress").style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
-  $("toTop").hidden = y < 500; markActive();
-}, { passive: true });
+let ticking = false;
+function onScroll() {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    const h = document.documentElement, y = h.scrollTop, max = h.scrollHeight - h.clientHeight;
+    $("progress").style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+    $("toTop").hidden = y < 500; markActive(); markNav();
+  });
+}
+addEventListener("scroll", onScroll, { passive: true });
+function setNavH() { root.style.setProperty("--nav-h", document.querySelector(".nav").offsetHeight + "px"); }
+setNavH(); addEventListener("resize", setNavH);
 $("toTop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 $("year").textContent = new Date().getFullYear();
 
@@ -331,7 +339,11 @@ function markNav() {
   navLinks.forEach((a) => { const el = document.querySelector(a.getAttribute("href")); if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = a; });
   navLinks.forEach((a) => a.classList.toggle("on", a === cur));
 }
-addEventListener("scroll", markNav, { passive: true }); markNav();
+markNav();
+document.querySelectorAll("#mainNav a, .brand").forEach((a) => a.addEventListener("click", (e) => {
+  const t = document.querySelector(a.getAttribute("href"));
+  if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); }
+}));
 
 /* Init: keep only photos whose files really exist */
 function exists(p) {

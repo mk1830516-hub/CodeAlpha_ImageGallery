@@ -6,7 +6,7 @@
  *    { file: "images/photo12.jpeg", title: "Weather App", desc: "HTML, CSS, JS", link: "https://github.com/..." }
  *    Short way:  ["images/photo5.jpeg", "Title", "Your own description", "https://project-link (optional)"],
  * 3. Names listed here but not uploaded yet are simply skipped, nothing breaks.
- * All photos are shown at the same size automatically.
+ * All photos are shown at the same size automatically
  */
 const PROFILE = {
   name: "Ammara",
